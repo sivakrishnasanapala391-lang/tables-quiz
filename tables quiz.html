@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0f1720" />
+<title>Tables Quiz</title>
+<style>
+:root{--bg:#0f1720;--surface:#121d26;--card:#18232d;--card2:#1b2731;--text:#e8eef2;--muted:#9fb0bd;--border:#31414f;--green:#4db67a;--green2:#2d7650;--greenSoft:#173629;--red:#ee6b6b;--redSoft:#3b2024;--amber:#d5a33d;--amberSoft:#3a301b;--blue:#6fa8dc;--blueSoft:#1d3043;--gray:#202d38}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text);-webkit-tap-highlight-color:transparent}
+button{font:inherit}
+.app{max-width:960px;margin:20px auto;border:1px solid var(--border);border-radius:18px;overflow:hidden;background:var(--bg);box-shadow:0 10px 34px rgba(0,0,0,.30)}
+.header{text-align:center;padding:26px 18px 17px;background:var(--surface);border-bottom:1px solid var(--border)}
+.brand{font-size:30px;font-weight:900;letter-spacing:-.4px}.subtitle{font-size:16px;color:var(--muted);margin-top:6px}
+.status-wrap{display:none;background:var(--surface)}.status{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 22px 11px;font-weight:800}
+.timer{padding:8px 14px;border:1px solid var(--border);background:#1c2934;border-radius:999px;font-variant-numeric:tabular-nums;min-width:76px;text-align:center}
+.timer.low{border-color:var(--red);color:#ffb7b7;background:var(--redSoft)}
+.track{height:8px;background:#263642}.fill{height:100%;width:0;background:var(--green);transition:width .2s ease}
+.panel{margin:18px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px}
+button{min-height:44px;border-radius:11px;padding:10px 15px;font-size:15px;font-weight:800;cursor:pointer;color:var(--text);border:1px solid var(--border);background:#1c2934}
+button:hover:not(:disabled){filter:brightness(1.08)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.44;cursor:not-allowed}
+.home-title{font-size:28px;font-weight:900;margin:0 0 6px}.home-sub{color:var(--muted);line-height:1.5;margin-bottom:22px}
+.home-top{text-align:center;padding:10px 4px 4px}
+.home-simple-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:8px 0}
+.table-choice{width:100%;min-height:92px;border:2px solid var(--border);border-radius:16px;background:var(--card2);font-size:25px;font-weight:950;text-align:center;color:var(--text);transition:transform .15s ease,border-color .15s ease,background .15s ease}
+.table-choice:hover{border-color:var(--green);background:#1c2b33;transform:translateY(-1px)}
+.table-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+.table-card{border:1px solid var(--border);border-radius:16px;background:var(--card2);overflow:hidden;transition:transform .15s ease,border-color .15s ease}
+.table-card:hover{border-color:#4d6a5b;transform:translateY(-1px)}
+.table-main{width:100%;border:0;border-radius:0;background:transparent;min-height:128px;text-align:left;padding:17px;display:block}
+.table-number{font-size:27px;font-weight:950;margin-bottom:6px}.table-meta{font-size:13px;color:var(--muted);line-height:1.45}.table-state{font-size:13px;color:#b9d8c5;margin-top:10px;font-weight:800}
+.card-foot{display:flex;border-top:1px solid var(--border)}.card-foot button{flex:1;border:0;border-radius:0;min-height:39px;background:#17222b;font-size:13px;color:#bfd0db}
+.card-foot button+button{border-left:1px solid var(--border)}
+.top-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.pill{display:inline-block;font-size:13px;border:1px solid var(--border);border-radius:999px;padding:7px 11px;background:var(--gray);color:var(--muted)}
+.category{display:inline-block;border:1px solid #4f8d6b;background:var(--greenSoft);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:900;letter-spacing:1px;margin-bottom:18px}
+.question{font-size:34px;line-height:1.15;font-weight:900;margin:0 0 22px}
+.options,.retry-options{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.option{display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 16px;text-align:left;border:2px solid var(--border);border-radius:14px;background:var(--card2);font-size:20px;font-weight:850}
+.letter{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;background:#0b1117;color:#fff;font-size:15px;text-transform:lowercase}
+.option.correct,.retry-option.correct{border-color:var(--green)!important;background:var(--greenSoft)!important}.option.correct .letter{background:var(--green)}
+.option.wrong,.retry-option.wrong{border-color:var(--red)!important;background:var(--redSoft)!important}.option.wrong .letter{background:var(--red)}
+.feedback{margin-top:15px;font-size:16px;font-weight:850;line-height:1.45}.feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}
+.reattempt-btn{margin-top:10px;border:2px solid #7f94a4;background:var(--gray)}
+.top-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:0 0 22px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.top-actions button{width:100%;font-size:16px}.previous-btn{background:var(--blueSoft);border:2px solid var(--blue);color:#c9e4ff}.skip-btn{border:2px solid var(--amber);background:var(--amberSoft);color:#ffe2a1}.next-btn{border:2px solid var(--green);background:var(--green2);color:#fff}
+.end-action{display:flex;justify-content:center;margin-top:26px;padding-top:20px;border-top:1px solid var(--border)}.end-btn{min-width:210px;border:2px solid var(--red);background:var(--redSoft);color:#ffb7b7;padding-inline:24px}
+.start-btn,.resume-btn{background:#263847;border-color:#587083;color:#f2f7fa}.re-attempt-saved{border-color:var(--blue);background:var(--blueSoft);color:#c9e4ff}
+.folder{margin-top:22px;text-align:left;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--card)}.folder-head{padding:14px 16px;font-weight:900;background:var(--gray);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.attempt-row{padding:13px 16px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}.attempt-title{font-weight:850}.small{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}.row-btns{display:flex;gap:7px;flex-wrap:wrap}
+.result{text-align:center;padding:18px 8px}.result-score{font-size:42px;font-weight:950;margin:8px 0}.home-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.review{text-align:left;margin-top:24px}.review-title{font-size:20px;font-weight:900;margin-bottom:12px}.review-card{border:1px solid var(--border);border-radius:13px;background:var(--gray);padding:14px;margin-bottom:10px}.review-q{font-weight:850;margin-bottom:9px}.retry-area{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.retry-option{min-height:50px;text-align:left;border:1px solid var(--border);background:#1c2934}.retry-message{font-weight:850;margin-top:10px}.tag{font-size:12px;border:1px solid var(--border);border-radius:999px;padding:4px 8px;color:var(--muted);margin-left:6px;white-space:nowrap}
+.footer{text-align:center;color:var(--muted);font-size:13px;padding:0 14px 22px}
+.notice{border:1px solid #49605a;background:#182c26;border-radius:12px;padding:12px 14px;color:#c8dfd0;font-size:13px;line-height:1.45;margin:16px 0}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+@media(max-width:720px){.home-simple-grid{grid-template-columns:1fr 1fr;gap:12px}.table-choice{min-height:82px;font-size:23px}.app{margin:0;border-radius:0;min-height:100vh}.brand{font-size:25px}.subtitle{font-size:14px}.panel{margin:10px;padding:17px}.status{padding-inline:14px}.question{font-size:29px}.options,.retry-options{grid-template-columns:1fr}.option{min-height:62px;font-size:18px}.table-grid{grid-template-columns:1fr 1fr;gap:10px}.table-main{min-height:112px;padding:14px}.table-number{font-size:24px}.top-actions{gap:7px}.top-actions button{padding:9px 7px;font-size:14px}.attempt-row{flex-direction:column;align-items:flex-start}.row-btns{width:100%}.row-btns button{flex:1}}
+@media(max-width:420px){.home-simple-grid{grid-template-columns:1fr 1fr;gap:10px}.table-choice{min-height:72px;font-size:21px}.table-grid{grid-template-columns:1fr}.table-main{min-height:96px}.top-actions{grid-template-columns:1fr 1fr 1fr}.top-actions button{font-size:13px;padding-inline:5px}}
+</style>
+
+<style id="premiumQuizTheme">
+/* Premium visual refresh — quiz logic/data untouched */
+:root{
+  --bg:#07111c;--surface:#0b1825;--card:#102131;--card2:#13283a;--text:#f4f8fb;--muted:#91a6b7;
+  --border:#294257;--green:#39d98a;--green2:#147a4d;--greenSoft:#103a2a;--red:#ff6b73;--redSoft:#3a1820;
+  --amber:#f4ba4b;--amberSoft:#382b13;--blue:#68b7ff;--blueSoft:#102f4b;--gray:#122536;--gold:#f4c66a;
+}
+body{
+  background:
+    radial-gradient(circle at 12% 10%,rgba(40,114,165,.20),transparent 30%),
+    radial-gradient(circle at 88% 90%,rgba(31,135,92,.16),transparent 34%),
+    linear-gradient(145deg,#06101a 0%,#0a1724 55%,#07131f 100%);
+}
+.app{
+  max-width:980px;margin:18px auto;border:1px solid rgba(116,153,180,.26);border-radius:24px;
+  background:rgba(8,19,30,.94);box-shadow:0 26px 70px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.03);
+}
+.header{
+  position:relative;padding:24px 18px 18px;
+  background:linear-gradient(135deg,rgba(13,31,47,.98),rgba(10,26,40,.98));
+  border-bottom:1px solid rgba(93,139,172,.25);overflow:hidden;
+}
+.header:after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.75}
+.brand{font-size:31px;letter-spacing:.15px;font-weight:950;color:#fff;text-shadow:0 2px 18px rgba(87,183,255,.14)}
+.subtitle{color:#91a8ba;font-size:14px;margin-top:7px;font-weight:700;letter-spacing:.2px}
+.status-wrap{background:linear-gradient(180deg,#0c1b29,#0a1723);border-bottom:1px solid rgba(80,120,150,.22)}
+.status{padding:12px 24px 10px;color:#dce8f1;font-size:14px;letter-spacing:.2px}
+#questionCount{padding:7px 12px;border:1px solid rgba(94,135,166,.30);border-radius:999px;background:rgba(16,37,54,.72)}
+.timer{font-size:17px;font-weight:950;min-width:84px;padding:7px 13px;border:1px solid rgba(104,183,255,.46);background:#102a40;color:#d9efff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.timer.low{border-color:var(--red);background:var(--redSoft);color:#ffd1d4;box-shadow:0 0 0 3px rgba(255,107,115,.08)}
+.track{height:5px;background:#142838}.fill{background:linear-gradient(90deg,#25b86d,#46e89a);box-shadow:0 0 12px rgba(57,217,138,.30)}
+.panel{margin:18px;background:transparent;border:0;border-radius:0;padding:10px 20px 22px}
+.top-tools{margin:0 0 14px;padding:0 2px}.top-tools button{min-height:40px;border-radius:12px;background:#102437;border-color:#2c4b62;color:#cce0ee}.pill{background:#102437;border-color:#2c4b62;color:#b8ccda;font-weight:900;padding:8px 13px}
+.top-actions{
+  gap:10px;margin:0 0 17px;padding:0;border:0;
+  background:#0b1a28;border:1px solid #243e52;border-radius:15px;padding:7px;
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.top-actions button{min-height:44px;border-radius:10px;font-size:14px;letter-spacing:.1px;box-shadow:none}
+.previous-btn{background:#102a42;border:1px solid #285d87;color:#d5edff}
+.skip-btn{background:#322713;border:1px solid #806124;color:#ffe0a1}
+.next-btn{background:linear-gradient(135deg,#13754a,#16965c);border:1px solid #32bd7a;color:#fff;box-shadow:0 8px 18px rgba(22,150,92,.16)!important}
+.question-card{
+  position:relative;text-align:center;margin:0 0 16px;padding:25px 20px 27px;border:1px solid #31506a;border-radius:20px;
+  background:
+    radial-gradient(circle at 50% -30%,rgba(100,188,255,.20),transparent 50%),
+    linear-gradient(145deg,#11283a,#0d2030 60%,#0c1c2a);
+  box-shadow:0 16px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.035);
+  overflow:hidden;
+}
+.question-card:before{content:"";position:absolute;left:22%;right:22%;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.category{margin:0 0 13px;border:1px solid rgba(57,217,138,.44);background:rgba(14,64,45,.72);color:#aef2cf;font-size:11px;letter-spacing:1.35px;padding:6px 11px}
+.question{font-size:44px;line-height:1.08;margin:0;color:#fff;font-weight:950;letter-spacing:.4px;text-shadow:0 4px 24px rgba(0,0,0,.22)}
+.options{gap:13px;margin-top:2px}
+.option{
+  position:relative;min-height:76px;padding:13px 16px;border:1px solid #345269;border-radius:16px;
+  background:linear-gradient(145deg,#132a3c,#102435);font-size:21px;font-weight:900;color:#f2f7fa;
+  box-shadow:0 9px 22px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.025);
+  transition:transform .14s ease,border-color .14s ease,background .14s ease,box-shadow .14s ease;
+}
+.option:before{content:"";position:absolute;left:0;top:16%;bottom:16%;width:3px;border-radius:0 3px 3px 0;background:#4c7695;opacity:.7}
+.option:hover:not(:disabled){filter:none;transform:translateY(-2px);border-color:#5d8bac;background:linear-gradient(145deg,#173247,#122a3d);box-shadow:0 13px 28px rgba(0,0,0,.25)}
+.option:active:not(:disabled){transform:translateY(0)}
+.letter{width:38px;height:38px;flex-basis:38px;border-radius:10px;background:#081522;border:1px solid #35546b;color:#9fd4f7;font-size:15px;font-weight:950;box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.option.correct,.retry-option.correct{border-color:#35c77d!important;background:linear-gradient(145deg,#123a2b,#0e3024)!important;box-shadow:0 0 0 2px rgba(57,217,138,.08),0 10px 24px rgba(0,0,0,.2)!important}
+.option.correct:before{background:#39d98a}.option.correct .letter{background:#1d9d62;border-color:#50e09a;color:#fff}
+.option.wrong,.retry-option.wrong{border-color:#f0646c!important;background:linear-gradient(145deg,#3a1b24,#2d161d)!important;box-shadow:0 0 0 2px rgba(255,107,115,.07),0 10px 24px rgba(0,0,0,.2)!important}
+.option.wrong:before{background:#ff6b73}.option.wrong .letter{background:#c84750;border-color:#ff7d85;color:#fff}
+.feedback{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#0d1e2c;border:1px solid #274156;font-size:15px;text-align:center}
+.feedback.good{color:#aaf1ca;border-color:#25694b;background:#0f2d22}.feedback.bad{color:#ffc0c4;border-color:#71313a;background:#2c161c}
+.reattempt-btn{display:block;margin:10px auto 0;background:#172c3c;border-color:#57778e}
+.end-action{margin-top:20px;padding-top:16px;border-top:1px solid rgba(72,108,135,.24)}
+.end-btn{min-width:180px;min-height:43px;border:1px solid #7d3941;background:#25161b;color:#ffb5ba;border-radius:12px}
+.end-btn:hover:not(:disabled){border-color:#bf5963;background:#321a21}
+/* Home stays intentionally minimal */
+.home-simple-grid{gap:13px;max-width:720px;margin:8px auto 2px}
+.table-choice{min-height:86px;border:1px solid #31506a;border-radius:17px;background:linear-gradient(145deg,#122b3e,#0e2232);font-size:24px;box-shadow:0 10px 24px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.table-choice:after{content:"";position:absolute;left:24%;right:24%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#39d98a,transparent);opacity:.6}
+.table-choice:hover{border-color:#57a47d;background:linear-gradient(145deg,#153248,#102a3c);transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.24)}
+.attempted-home-wrap{max-width:720px;margin:14px auto 0}
+.attempted-home-btn{width:100%;min-height:62px;border:1px solid #42637a;border-radius:16px;background:linear-gradient(145deg,#10283a,#0d2130);color:#eaf5fc;font-size:18px;font-weight:950;letter-spacing:.15px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.attempted-home-btn:hover{border-color:#6ba58a;background:linear-gradient(145deg,#143146,#102a3c);transform:translateY(-1px)}
+.folder-icon{font-size:22px;line-height:1}
+.global-history-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.global-table-folder{margin-top:14px}
+.global-table-folder .folder-head{background:linear-gradient(135deg,#132b3d,#102334)}
+.global-table-name{font-size:18px;font-weight:950;color:#f4f8fb}
+.open-table-history{min-height:36px;padding:7px 11px;border-radius:10px;font-size:12px;background:#15364a;border-color:#3f6e89;color:#d7efff}
+.folder,.review-card{box-shadow:0 10px 24px rgba(0,0,0,.15)}
+@media(max-width:720px){
+  .app{margin:0;border:0;border-radius:0;min-height:100vh}.header{padding:20px 14px 15px}.brand{font-size:26px}.panel{margin:0;padding:14px 12px 20px}
+  .status{padding:10px 13px 9px}.question-card{padding:22px 12px 24px;border-radius:17px}.question{font-size:38px}.top-actions{gap:6px;padding:6px}.top-actions button{font-size:13px;padding:8px 5px}
+  .options{grid-template-columns:1fr 1fr;gap:9px}.option{min-height:66px;font-size:18px;padding:10px 11px;border-radius:14px}.letter{width:32px;height:32px;flex-basis:32px;border-radius:9px;font-size:13px}
+  .home-simple-grid{grid-template-columns:1fr 1fr;gap:10px}.table-choice{min-height:76px;font-size:21px}.attempted-home-btn{min-height:56px;font-size:16px}
+}
+@media(max-width:500px){
+  .question{font-size:34px}.options{grid-template-columns:1fr 1fr}.option{font-size:17px;gap:8px}.top-tools{margin-bottom:10px}
+}
+@media(max-width:380px){.question{font-size:31px}.option{font-size:16px;padding-inline:8px}.letter{width:29px;height:29px;flex-basis:29px}.top-actions button{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand">Everest Coaching Point</div>
+    <div id="subtitle" class="subtitle">Tables 11–19 · Hard Level Multiplication Speed Practice</div>
+  </div>
+  <div id="statusWrap" class="status-wrap">
+    <div class="status"><span id="questionCount">Question 1 of 30</span><span id="timer" class="timer">00:10</span></div>
+    <div class="track"><div id="progressFill" class="fill"></div></div>
+  </div>
+  <div class="panel"><div id="view" aria-live="polite"></div></div>
+  <div id="footer" class="footer">Tables 11–19 · 2-Digit: 10 Seconds · 3-Digit: 15 Seconds</div>
+</div>
+<script>
+(() => {
+'use strict';
+const TABLES={"11":[{"n":784,"o":[8604,8634,8624,8654],"a":2},{"n":346,"o":[3806,3796,3826,3906],"a":0},{"n":74,"o":[784,804,834,814],"a":3},{"n":91,"o":[981,1001,1011,1101],"a":1},{"n":84,"o":[914,944,924,954],"a":2},{"n":87,"o":[957,937,967,997],"a":0},{"n":986,"o":[10836,10846,10866,10946],"a":1},{"n":98,"o":[1058,1088,1108,1078],"a":3},{"n":63,"o":[683,713,693,793],"a":2},{"n":128,"o":[1378,1408,1418,1428],"a":1},{"n":68,"o":[748,728,758,778],"a":0},{"n":76,"o":[826,856,936,836],"a":3},{"n":679,"o":[7449,7479,7469,7499],"a":2},{"n":58,"o":[628,638,658,738],"a":1},{"n":57,"o":[597,617,647,627],"a":3},{"n":237,"o":[2607,2587,2617,2707],"a":0},{"n":947,"o":[10407,10437,10417,10447],"a":2},{"n":82,"o":[882,902,912,1002],"a":1},{"n":69,"o":[759,749,779,789],"a":0},{"n":97,"o":[1037,1077,1087,1067],"a":3},{"n":99,"o":[1069,1099,1089,1189],"a":2},{"n":568,"o":[6238,6248,6268,6278],"a":1},{"n":96,"o":[1056,1036,1066,1156],"a":0},{"n":459,"o":[5039,5069,5079,5049],"a":3},{"n":94,"o":[1004,1024,1034,1054],"a":2},{"n":93,"o":[1003,1023,1033,1123],"a":1},{"n":79,"o":[869,859,889,899],"a":0},{"n":47,"o":[497,527,617,517],"a":3},{"n":89,"o":[969,999,979,1009],"a":2},{"n":893,"o":[9793,9823,9833,9843],"a":1}],"12":[{"n":784,"o":[9308,9508,9408,10408],"a":2},{"n":346,"o":[4152,3952,4352,5152],"a":0},{"n":74,"o":[788,898,908,888],"a":3},{"n":91,"o":[1082,1092,1192,1202],"a":1},{"n":84,"o":[988,1088,1008,1108],"a":2},{"n":87,"o":[1044,1034,1054,1144],"a":0},{"n":986,"o":[11632,11832,12032,12832],"a":1},{"n":98,"o":[1076,1186,1196,1176],"a":3},{"n":63,"o":[746,856,756,866],"a":2},{"n":128,"o":[1336,1536,2336,2536],"a":1},{"n":68,"o":[816,806,826,916],"a":0},{"n":76,"o":[892,932,1012,912],"a":3},{"n":679,"o":[7148,8248,8148,8348],"a":2},{"n":58,"o":[686,696,796,806],"a":1},{"n":57,"o":[664,764,784,684],"a":3},{"n":237,"o":[2844,2744,2944,3844],"a":0},{"n":947,"o":[11164,11564,11364,12364],"a":2},{"n":82,"o":[884,984,994,1004],"a":1},{"n":69,"o":[828,818,928,938],"a":0},{"n":97,"o":[1144,1244,1264,1164],"a":3},{"n":99,"o":[1178,1198,1188,1288],"a":2},{"n":568,"o":[6616,6816,7016,7816],"a":1},{"n":96,"o":[1152,1052,1162,1172],"a":0},{"n":459,"o":[5408,6508,6608,5508],"a":3},{"n":94,"o":[1108,1208,1128,1228],"a":2},{"n":93,"o":[1106,1116,1126,1216],"a":1},{"n":79,"o":[948,928,968,1048],"a":0},{"n":47,"o":[464,574,584,564],"a":3},{"n":89,"o":[1058,1168,1068,1178],"a":2},{"n":893,"o":[10516,10716,11516,11716],"a":1}],"13":[{"n":784,"o":[10212,10182,10192,10202],"a":2},{"n":346,"o":[4498,4198,4798,4508],"a":0},{"n":74,"o":[952,932,972,962],"a":3},{"n":91,"o":[1283,1183,1203,1383],"a":1},{"n":84,"o":[892,1112,1092,1062],"a":2},{"n":87,"o":[1131,931,1111,1161],"a":0},{"n":986,"o":[12918,12818,13118,12828],"a":1},{"n":98,"o":[1474,1244,1264,1274],"a":3},{"n":63,"o":[1019,809,819,799],"a":2},{"n":128,"o":[1684,1664,1644,1564],"a":1},{"n":68,"o":[884,984,904,684],"a":0},{"n":76,"o":[958,978,1088,988],"a":3},{"n":679,"o":[8807,9027,8827,8817],"a":2},{"n":58,"o":[744,754,724,764],"a":1},{"n":57,"o":[771,541,641,741],"a":3},{"n":237,"o":[3081,2981,3101,3381],"a":0},{"n":947,"o":[12011,12511,12311,12291],"a":2},{"n":82,"o":[1086,1066,1166,1096],"a":1},{"n":69,"o":[897,917,927,907],"a":0},{"n":97,"o":[1281,1251,1361,1261],"a":3},{"n":99,"o":[1267,1277,1287,1087],"a":2},{"n":568,"o":[7684,7384,7374,7184],"a":1},{"n":96,"o":[1248,1228,1148,1348],"a":0},{"n":459,"o":[5957,5667,6067,5967],"a":3},{"n":94,"o":[1252,1202,1222,1212],"a":2},{"n":93,"o":[1189,1209,1199,1109],"a":1},{"n":79,"o":[1027,1037,1227,997],"a":0},{"n":47,"o":[811,621,631,611],"a":3},{"n":89,"o":[1127,957,1157,1147],"a":2},{"n":893,"o":[11629,11609,11809,11589],"a":1}],"14":[{"n":97,"o":[1328,1428,1358,1458],"a":2},{"n":346,"o":[4844,4814,4914,4944],"a":0},{"n":82,"o":[1048,1178,1158,1148],"a":3},{"n":947,"o":[13248,13258,13298,13348],"a":1},{"n":63,"o":[852,952,982,882],"a":3},{"n":87,"o":[1218,1188,1288,1318],"a":0},{"n":58,"o":[812,712,842,822],"a":0},{"n":91,"o":[1264,1314,1364,1274],"a":3},{"n":568,"o":[7912,7952,7962,8012],"a":1},{"n":89,"o":[1236,1286,1246,1336],"a":2},{"n":893,"o":[12472,12572,12502,12602],"a":2},{"n":74,"o":[996,1046,1036,1096],"a":2},{"n":459,"o":[6416,6466,6426,6516],"a":2},{"n":99,"o":[1346,1396,1446,1386],"a":3},{"n":96,"o":[1344,1244,1374,1354],"a":0},{"n":76,"o":[1044,1064,1084,1164],"a":1},{"n":94,"o":[1296,1336,1416,1316],"a":3},{"n":237,"o":[3218,3348,3328,3318],"a":3},{"n":57,"o":[798,758,808,858],"a":0},{"n":986,"o":[13764,13814,13864,13804],"a":3},{"n":93,"o":[1262,1302,1312,1362],"a":1},{"n":679,"o":[9486,9526,9606,9506],"a":3},{"n":68,"o":[952,932,972,1052],"a":0},{"n":98,"o":[1362,1372,1412,1462],"a":1},{"n":79,"o":[1006,1136,1106,1116],"a":2},{"n":84,"o":[1146,1176,1246,1276],"a":1},{"n":128,"o":[1772,1792,1812,1892],"a":1},{"n":47,"o":[638,678,658,758],"a":2},{"n":784,"o":[10976,10876,11006,10986],"a":0},{"n":69,"o":[956,966,1006,1056],"a":1}],"15":[{"n":237,"o":[3505,3605,3555,3655],"a":2},{"n":47,"o":[705,675,735,695],"a":0},{"n":84,"o":[1250,1300,1280,1260],"a":3},{"n":784,"o":[11660,11960,11760,11860],"a":2},{"n":128,"o":[1870,2020,1770,1920],"a":3},{"n":87,"o":[1305,1285,1325,1345],"a":0},{"n":91,"o":[1335,1395,1355,1365],"a":3},{"n":68,"o":[1010,1060,1040,1020],"a":3},{"n":346,"o":[5090,5390,5190,5290],"a":2},{"n":76,"o":[1100,1200,1140,1120],"a":2},{"n":58,"o":[850,890,870,910],"a":2},{"n":79,"o":[1155,1215,1175,1185],"a":3},{"n":679,"o":[10185,10135,10335,10235],"a":0},{"n":986,"o":[14690,14990,14890,14790],"a":3},{"n":89,"o":[1295,1395,1315,1335],"a":3},{"n":94,"o":[1390,1410,1430,1450],"a":1},{"n":57,"o":[825,885,855,845],"a":2},{"n":459,"o":[6835,6885,7035,6935],"a":1},{"n":93,"o":[1345,1445,1425,1395],"a":3},{"n":98,"o":[1430,1470,1530,1450],"a":1},{"n":893,"o":[13395,13345,13445,13495],"a":0},{"n":96,"o":[1410,1470,1430,1440],"a":3},{"n":568,"o":[8520,8470,8670,8570],"a":0},{"n":82,"o":[1230,1180,1280,1260],"a":0},{"n":74,"o":[1070,1170,1090,1110],"a":3},{"n":97,"o":[1435,1475,1455,1495],"a":2},{"n":63,"o":[945,915,975,935],"a":0},{"n":947,"o":[14155,14355,14255,14205],"a":3},{"n":99,"o":[1435,1535,1485,1515],"a":2},{"n":69,"o":[995,1095,1015,1035],"a":3}],"16":[{"n":84,"o":[1244,1334,1344,1364],"a":2},{"n":89,"o":[1414,1424,1374,1404],"a":1},{"n":47,"o":[802,752,772,742],"a":1},{"n":679,"o":[10864,10874,10664,10894],"a":0},{"n":94,"o":[1604,1484,1554,1504],"a":3},{"n":57,"o":[912,812,1012,902],"a":0},{"n":947,"o":[16152,15172,15652,15152],"a":3},{"n":87,"o":[1392,1292,1372,1412],"a":0},{"n":568,"o":[9088,8588,9038,9108],"a":0},{"n":98,"o":[1518,1568,1588,1668],"a":1},{"n":99,"o":[1604,1584,1614,1594],"a":1},{"n":346,"o":[5586,5546,5536,5486],"a":2},{"n":784,"o":[12494,13544,12524,12544],"a":3},{"n":68,"o":[1088,1038,988,1188],"a":0},{"n":58,"o":[828,908,938,928],"a":3},{"n":79,"o":[1264,1234,1314,1364],"a":0},{"n":986,"o":[15776,15276,15876,15726],"a":0},{"n":237,"o":[3762,3692,4792,3792],"a":3},{"n":128,"o":[2068,1998,2148,2048],"a":3},{"n":459,"o":[7544,7444,7344,6344],"a":2},{"n":93,"o":[1488,1468,1388,1518],"a":0},{"n":69,"o":[1104,1094,1154,1114],"a":0},{"n":893,"o":[13288,13788,14278,14288],"a":3},{"n":76,"o":[1316,1236,1216,1166],"a":2},{"n":97,"o":[1532,1572,1502,1552],"a":3},{"n":63,"o":[1018,1008,978,1058],"a":1},{"n":82,"o":[1302,1332,1362,1312],"a":3},{"n":74,"o":[1174,1184,1284,1214],"a":1},{"n":96,"o":[1436,1536,1486,1556],"a":1},{"n":91,"o":[1456,1486,1506,1426],"a":0}],"17":[{"n":947,"o":[16089,16109,16099,16199],"a":2},{"n":94,"o":[1578,1608,1598,1398],"a":2},{"n":98,"o":[1686,1666,1766,1866],"a":1},{"n":679,"o":[11443,11643,11743,11543],"a":3},{"n":346,"o":[5882,5892,5992,5772],"a":0},{"n":47,"o":[689,909,599,799],"a":3},{"n":784,"o":[13528,12328,13348,13328],"a":3},{"n":79,"o":[1363,1343,1143,1443],"a":1},{"n":76,"o":[1292,1402,1312,1272],"a":0},{"n":74,"o":[1238,1158,1258,1148],"a":2},{"n":82,"o":[1504,1594,1394,1384],"a":2},{"n":128,"o":[2196,2066,2156,2176],"a":3},{"n":87,"o":[1479,1589,1459,1579],"a":0},{"n":84,"o":[1528,1408,1428,1438],"a":2},{"n":893,"o":[15191,15181,15281,15171],"a":1},{"n":89,"o":[1413,1513,1523,1313],"a":1},{"n":568,"o":[9656,9636,9756,8656],"a":0},{"n":986,"o":[16752,16762,16872,16742],"a":1},{"n":96,"o":[1612,1632,1832,1622],"a":1},{"n":237,"o":[3929,4029,3029,4049],"a":1},{"n":99,"o":[1683,1573,1703,1793],"a":0},{"n":459,"o":[7703,7803,7903,7813],"a":1},{"n":68,"o":[1356,1056,1156,1046],"a":2},{"n":63,"o":[1081,1071,1051,1271],"a":1},{"n":91,"o":[1747,1347,1547,1647],"a":2},{"n":93,"o":[1571,1381,1581,1561],"a":2},{"n":69,"o":[1193,973,1183,1173],"a":3},{"n":58,"o":[876,996,1186,986],"a":3},{"n":97,"o":[1659,1639,1549,1649],"a":3},{"n":57,"o":[969,869,769,949],"a":0}],"18":[{"n":784,"o":[14102,14122,14112,14212],"a":2},{"n":346,"o":[6128,6228,6328,6428],"a":1},{"n":74,"o":[1232,1342,1442,1332],"a":3},{"n":91,"o":[1628,1728,1738,1638],"a":3},{"n":84,"o":[1512,1402,1502,1612],"a":0},{"n":87,"o":[1566,1546,1646,1746],"a":0},{"n":986,"o":[17748,17548,17758,17858],"a":0},{"n":98,"o":[1764,1664,1754,1784],"a":0},{"n":63,"o":[1124,1134,1144,1234],"a":1},{"n":128,"o":[2204,2404,2504,2304],"a":3},{"n":68,"o":[1124,1234,1334,1224],"a":3},{"n":76,"o":[1358,1458,1468,1368],"a":3},{"n":679,"o":[12112,12222,12312,12412],"a":1},{"n":58,"o":[1024,1124,1044,1224],"a":2},{"n":57,"o":[936,1036,1026,1136],"a":2},{"n":237,"o":[4166,4256,4266,4466],"a":2},{"n":947,"o":[17036,17046,17056,17146],"a":1},{"n":82,"o":[1456,1476,1496,1376],"a":1},{"n":69,"o":[1142,1242,1252,1352],"a":1},{"n":97,"o":[1746,1736,1836,1846],"a":0},{"n":99,"o":[1672,1772,1782,1882],"a":2},{"n":568,"o":[9224,10224,10124,10324],"a":1},{"n":96,"o":[1728,1638,1738,1838],"a":0},{"n":459,"o":[8162,8252,8462,8262],"a":3},{"n":94,"o":[1682,1702,1692,1792],"a":2},{"n":93,"o":[1674,1654,1694,1574],"a":0},{"n":79,"o":[1422,1322,1432,1532],"a":0},{"n":47,"o":[836,936,846,946],"a":2},{"n":89,"o":[1492,1602,1592,1702],"a":1},{"n":893,"o":[15074,15974,16174,16074],"a":3}],"19":[{"n":784,"o":[14886,14906,14896,14996],"a":2},{"n":346,"o":[6574,6474,6674,7574],"a":0},{"n":74,"o":[1416,1426,1516,1406],"a":3},{"n":91,"o":[1719,1729,1709,1829],"a":1},{"n":84,"o":[1596,1616,1696,1586],"a":0},{"n":87,"o":[1553,1663,1653,1673],"a":2},{"n":986,"o":[18534,18734,18834,18934],"a":1},{"n":98,"o":[1842,1872,1962,1862],"a":3},{"n":63,"o":[1187,1207,1197,1297],"a":2},{"n":128,"o":[2432,2332,2532,3432],"a":0},{"n":68,"o":[1302,1292,1312,1402],"a":1},{"n":76,"o":[1434,1424,1544,1444],"a":3},{"n":679,"o":[12901,11901,13001,12911],"a":0},{"n":58,"o":[1002,1112,1102,1122],"a":2},{"n":57,"o":[1093,983,1183,1083],"a":3},{"n":237,"o":[4493,4503,5503,4403],"a":1},{"n":947,"o":[17983,18003,17993,18093],"a":2},{"n":82,"o":[1558,1538,1578,1458],"a":0},{"n":69,"o":[1321,1331,1421,1311],"a":3},{"n":97,"o":[1833,1843,1823,1943],"a":1},{"n":99,"o":[1881,1901,1981,1871],"a":0},{"n":568,"o":[10802,10902,10792,10692],"a":2},{"n":96,"o":[1834,1824,1724,1924],"a":1},{"n":459,"o":[8711,9721,8621,8721],"a":3},{"n":94,"o":[1776,1796,1786,1886],"a":2},{"n":93,"o":[1767,1747,1787,1667],"a":0},{"n":79,"o":[1511,1521,1611,1501],"a":3},{"n":47,"o":[883,893,873,993],"a":1},{"n":89,"o":[1691,1711,1791,1681],"a":0},{"n":893,"o":[16977,17077,16967,16867],"a":2}]};
+const TABLE_NUMBERS=[11,12,13,14,15,16,17,18,19];
+const LETTERS=['a','b','c','d'];
+const STORE_KEY='everest_tables_11_19_combined_v1';
+const MAX_SESSIONS_PER_TABLE=12;
+const DOUBLE_DIGIT_TIME=10;
+const TRIPLE_DIGIT_TIME=15;
+const view=document.getElementById('view');
+const statusWrap=document.getElementById('statusWrap');
+const countEl=document.getElementById('questionCount');
+const timerEl=document.getElementById('timer');
+const fillEl=document.getElementById('progressFill');
+const subtitleEl=document.getElementById('subtitle');
+const footerEl=document.getElementById('footer');
+let store=loadStore();
+let activeTable=null, active=null, mode='home', answered=false, retrying=false, tick=null, deadline=0;
+
+function blankStore(){const sessions={};TABLE_NUMBERS.forEach(t=>sessions[t]=[]);return {version:1,sessions}}
+function normalizeSession(raw,t){
+  if(!raw||typeof raw!=='object')return null;
+  const Q=questions(t),answers={},remaining={};
+  Object.entries(raw.answers||{}).forEach(([k,r])=>{
+    const i=Number(k);if(!Number.isInteger(i)||i<0||i>=Q.length||!r||typeof r!=='object')return;
+    const allowed=['correct','wrong','skipped','timeout'];if(!allowed.includes(r.firstStatus))return;
+    const selected=Number.isInteger(r.selected)&&r.selected>=0&&r.selected<4?r.selected:null;
+    answers[i]={firstStatus:r.firstStatus,selected,mastered:!!r.mastered};
+  });
+  Object.entries(raw.remaining||{}).forEach(([k,v])=>{
+    const i=Number(k),num=Number(v);if(Number.isInteger(i)&&i>=0&&i<Q.length&&Number.isFinite(num))remaining[i]=Math.max(0,Math.min(questionTime(Q[i]),Math.ceil(num)));
+  });
+  const now=Date.now(),created=Number(raw.createdAt)||Number(raw.updatedAt)||now,updated=Number(raw.updatedAt)||created;
+  return {id:String(raw.id||('t'+t+'-'+created+'-'+Math.random().toString(16).slice(2))),table:Number(t),current:Math.max(0,Math.min(Q.length-1,Number.isInteger(raw.current)?raw.current:0)),answers,remaining,completed:!!raw.completed,createdAt:created,updatedAt:updated,completedAt:Number(raw.completedAt)||undefined};
+}
+function loadStore(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);if(!raw)return blankStore();
+    const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object')return blankStore();
+    const clean=blankStore(),src=parsed.sessions&&typeof parsed.sessions==='object'?parsed.sessions:{};
+    TABLE_NUMBERS.forEach(t=>{clean.sessions[t]=(Array.isArray(src[t])?src[t]:[]).map(x=>normalizeSession(x,t)).filter(Boolean).slice(0,MAX_SESSIONS_PER_TABLE)});
+    return clean;
+  }catch(e){return blankStore()}
+}
+function persist(){try{localStorage.setItem(STORE_KEY,JSON.stringify(store))}catch(e){}}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function questions(t=activeTable){return TABLES[String(t)]||[]}
+function sessions(t=activeTable){return store.sessions[t]||[]}
+function setSessions(t,arr){store.sessions[t]=arr.slice(0,MAX_SESSIONS_PER_TABLE);persist()}
+function score(s){return Object.values(s.answers||{}).filter(r=>r&&r.firstStatus==='correct').length}
+function reviewCount(s){return Object.values(s.answers||{}).filter(r=>r&&r.firstStatus!=='correct').length}
+function attemptedCount(s){return Object.keys(s.answers||{}).length}
+function firstMissing(s){const Q=questions(s.table);for(let i=0;i<Q.length;i++)if(!s.answers||!s.answers[i])return i;return -1}
+function isCompleteByAnswers(s){return firstMissing(s)===-1}
+function category(n){return n>=100?'TRIPLE DIGIT':'DOUBLE DIGIT'}
+function questionTime(q){return q&&q.n>=100?TRIPLE_DIGIT_TIME:DOUBLE_DIGIT_TIME}
+function formatTime(sec){return '00:'+String(Math.max(0,sec)).padStart(2,'0')}
+function scrollTopNow(){requestAnimationFrame(()=>{try{window.scrollTo(0,0)}catch(e){}})}
+function sessionCreated(s){
+  const direct=Number(s&&s.createdAt);if(Number.isFinite(direct)&&direct>0)return direct;
+  const m=String(s&&s.id||'').match(/^t\d+-(\d+)-/);if(m)return Number(m[1])||0;
+  return Number(s&&s.updatedAt)||0;
+}
+function historySessions(t){return sessions(t).slice().sort((a,b)=>sessionCreated(b)-sessionCreated(a))}
+function setStatus(on){statusWrap.style.display=on?'block':'none';if(!on)stopTimer()}
+function setHeader(text,footer){subtitleEl.style.display='block';footerEl.style.display='block';subtitleEl.textContent=text;footerEl.textContent=footer||'Tables 11–19 · 2-Digit: 10 Seconds · 3-Digit: 15 Seconds'}
+function stopTimer(save=true){
+  if(tick){clearInterval(tick);tick=null}
+  if(save&&deadline>0&&active&&mode==='quiz'&&!answered&&!retrying&&active.current!=null){
+    const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));
+    active.remaining=active.remaining||{};active.remaining[active.current]=left;saveActive();
+  }
+  deadline=0;
+}
+function saveActive(){
+  if(!active||!activeTable)return;
+  active.updatedAt=Date.now();
+  let arr=sessions(activeTable).slice();const i=arr.findIndex(s=>s.id===active.id);
+  if(i>=0)arr[i]=clone(active);else arr.unshift(clone(active));
+  arr.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));setSessions(activeTable,arr);
+}
+function newAttempt(t=activeTable){
+  stopTimer(false);activeTable=Number(t);active={id:'t'+activeTable+'-'+Date.now()+'-'+Math.random().toString(16).slice(2),table:activeTable,current:0,answers:{},remaining:{},completed:false,createdAt:Date.now(),updatedAt:Date.now()};
+  mode='quiz';saveActive();renderQuestion();
+}
+function loadAttempt(t,id){
+  stopTimer(false);activeTable=Number(t);const s=sessions(activeTable).find(x=>x.id===id);if(!s)return showHome();
+  active=clone(s);active.table=activeTable;active.answers=active.answers||{};active.remaining=active.remaining||{};
+  if(active.completed){newAttempt(activeTable);return}
+  const miss=firstMissing(active);active.current=miss>=0?miss:Math.min(active.current||0,questions().length-1);mode='quiz';renderQuestion();
+}
+function latestUnfinished(t){return sessions(t).filter(s=>!s.completed&&firstMissingForTable(s,t)>=0).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0]||null}
+function firstMissingForTable(s,t){const Q=questions(t);for(let i=0;i<Q.length;i++)if(!s.answers||!s.answers[i])return i;return -1}
+function startOrResume(t){const s=latestUnfinished(t);if(s)loadAttempt(t,s.id);else newAttempt(t)}
+
+function startTimer(seconds){
+  stopTimer(false);const q=active?questions()[active.current]:null;const maxSeconds=questionTime(q);let sec=Number.isFinite(seconds)?seconds:maxSeconds;sec=Math.max(0,Math.min(maxSeconds,sec));
+  deadline=Date.now()+sec*1000;timerEl.textContent=formatTime(sec);timerEl.classList.toggle('low',sec<=5);
+  if(sec<=0){timeUp();return}
+  tick=setInterval(()=>{
+    if(mode!=='quiz'||answered||!active)return;
+    const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));timerEl.textContent=formatTime(left);timerEl.classList.toggle('low',left<=5);
+    active.remaining=active.remaining||{};active.remaining[active.current]=left;
+    if(left<=0){clearInterval(tick);tick=null;deadline=0;timeUp()}
+  },250);
+}
+function updateStatus(){
+  const Q=questions(),done=attemptedCount(active);countEl.textContent='Question '+(active.current+1)+' of '+Q.length;fillEl.style.width=((done/Q.length)*100)+'%';
+}
+function topControls(){return '<div class="top-actions"><button type="button" class="previous-btn" id="prevBtn">← Previous</button><button type="button" class="skip-btn" id="skipBtn">Skip</button><button type="button" class="next-btn" id="nextBtn">Next →</button></div>'}
+function endControl(){return '<div class="end-action"><button type="button" class="end-btn" id="endBtn">End Quiz</button></div>'}
+
+function renderQuestion(){
+  stopTimer(false);mode='quiz';scrollTopNow();setStatus(true);setHeader('Table '+activeTable+' — Hard Level Multiplication Speed Quiz','20 Double-Digit + 10 Triple-Digit Questions · Table '+activeTable);
+  const Q=questions(),q=Q[active.current];if(!q){showHome();return}
+  answered=false;retrying=false;updateStatus();
+  let opts='';q.o.forEach((v,i)=>opts+='<button type="button" class="option" data-i="'+i+'"><span class="letter">'+LETTERS[i]+'</span><span>'+v+'</span></button>');
+  view.innerHTML='<div class="top-tools"><button type="button" id="backHome">← Home</button><span class="pill">Score: '+score(active)+'/'+Q.length+'</span></div>'+topControls()+'<div class="question-card"><div class="category">'+category(q.n)+'</div><div class="question">'+activeTable+' × '+q.n+' = ?</div></div><div class="options">'+opts+'</div><div id="feedback"></div>'+endControl();
+  view.querySelector('#backHome').addEventListener('click',goHomeFromQuiz);view.querySelector('#prevBtn').addEventListener('click',previous);view.querySelector('#skipBtn').addEventListener('click',skipQuestion);view.querySelector('#nextBtn').addEventListener('click',nextQuestion);view.querySelector('#endBtn').addEventListener('click',endQuiz);
+  view.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>answer(Number(b.dataset.i))));
+  const rec=active.answers&&active.answers[active.current];
+  if(rec)showRecorded(rec);else{view.querySelector('#nextBtn').disabled=true;view.querySelector('#prevBtn').disabled=active.current===0;const maxSeconds=questionTime(q);const savedRem=active.remaining&&Number.isFinite(active.remaining[active.current])?active.remaining[active.current]:maxSeconds;const rem=Math.min(maxSeconds,savedRem);startTimer(rem)}
+}
+function showRecorded(rec){
+  answered=true;stopTimer(false);const q=questions()[active.current],buttons=[...view.querySelectorAll('.option')],fb=view.querySelector('#feedback');buttons.forEach(b=>b.disabled=true);buttons[q.a].classList.add('correct');
+  if(rec.firstStatus==='wrong'&&Number.isInteger(rec.selected)&&buttons[rec.selected])buttons[rec.selected].classList.add('wrong');
+  if(rec.firstStatus==='correct')fb.innerHTML='<div class="feedback good">✓ Correct — answer is ('+LETTERS[q.a]+') '+q.o[q.a]+'</div>';
+  else{const label=rec.firstStatus==='timeout'?'Time up':rec.firstStatus==='skipped'?'Skipped':'✕ Not quite';fb.innerHTML='<div class="feedback bad">'+label+' — correct answer is ('+LETTERS[q.a]+') '+q.o[q.a]+'</div><button type="button" class="reattempt-btn" id="reattemptBtn">↻ Reattempt</button>';view.querySelector('#reattemptBtn').addEventListener('click',beginReattempt)}
+  view.querySelector('#prevBtn').disabled=active.current===0;view.querySelector('#skipBtn').disabled=true;view.querySelector('#nextBtn').disabled=false;timerEl.textContent='--:--';timerEl.classList.remove('low');
+}
+function answer(i){
+  if(answered&&!retrying)return;stopTimer(false);const q=questions()[active.current],buttons=[...view.querySelectorAll('.option')],fb=view.querySelector('#feedback');buttons.forEach(b=>b.disabled=true);buttons[q.a].classList.add('correct');
+  if(retrying){
+    if(i===q.a){if(active.answers[active.current])active.answers[active.current].mastered=true;fb.innerHTML='<div class="feedback good">✓ Correct on reattempt!</div>'}
+    else{buttons[i].classList.add('wrong');fb.innerHTML='<div class="feedback bad">✕ Not quite — correct answer is ('+LETTERS[q.a]+') '+q.o[q.a]+'</div><button type="button" class="reattempt-btn" id="reattemptBtn">↻ Reattempt</button>';view.querySelector('#reattemptBtn').addEventListener('click',beginReattempt)}
+    retrying=false;answered=true;view.querySelector('#nextBtn').disabled=false;saveActive();updateStatus();return;
+  }
+  answered=true;const st=i===q.a?'correct':'wrong';active.answers[active.current]={firstStatus:st,selected:i,mastered:false};delete active.remaining[active.current];
+  if(st==='correct')fb.innerHTML='<div class="feedback good">✓ Correct — answer is ('+LETTERS[q.a]+') '+q.o[q.a]+'</div>';
+  else{buttons[i].classList.add('wrong');fb.innerHTML='<div class="feedback bad">✕ Not quite — correct answer is ('+LETTERS[q.a]+') '+q.o[q.a]+'</div><button type="button" class="reattempt-btn" id="reattemptBtn">↻ Reattempt</button>';view.querySelector('#reattemptBtn').addEventListener('click',beginReattempt)}
+  view.querySelector('#skipBtn').disabled=true;view.querySelector('#nextBtn').disabled=false;saveActive();updateStatus();
+}
+function beginReattempt(){
+  answered=false;retrying=true;const q=questions()[active.current];view.querySelectorAll('.option').forEach(b=>{b.disabled=false;b.classList.remove('correct','wrong')});view.querySelector('#feedback').innerHTML='<div class="feedback">Try the question once more.</div>';view.querySelector('#skipBtn').disabled=true;view.querySelector('#nextBtn').disabled=true;const maxSeconds=questionTime(q);timerEl.textContent=formatTime(maxSeconds);startTimer(maxSeconds);
+}
+function timeUp(){
+  if(answered)return;answered=true;const q=questions()[active.current],buttons=[...view.querySelectorAll('.option')],fb=view.querySelector('#feedback');buttons.forEach(b=>b.disabled=true);buttons[q.a].classList.add('correct');
+  if(retrying){retrying=false;fb.innerHTML='<div class="feedback bad">Time up on reattempt — correct answer is ('+LETTERS[q.a]+') '+q.o[q.a]+'</div><button type="button" class="reattempt-btn" id="reattemptBtn">↻ Reattempt</button>';view.querySelector('#reattemptBtn').addEventListener('click',beginReattempt)}
+  else{active.answers[active.current]={firstStatus:'timeout',selected:null,mastered:false};delete active.remaining[active.current];fb.innerHTML='<div class="feedback bad">Time up — correct answer is ('+LETTERS[q.a]+') '+q.o[q.a]+'</div><button type="button" class="reattempt-btn" id="reattemptBtn">↻ Reattempt</button>';view.querySelector('#reattemptBtn').addEventListener('click',beginReattempt)}
+  view.querySelector('#skipBtn').disabled=true;view.querySelector('#nextBtn').disabled=false;timerEl.textContent='00:00';timerEl.classList.add('low');saveActive();updateStatus();
+}
+function nextQuestion(){
+  if(!active.answers[active.current])return;stopTimer(false);const Q=questions();
+  if(active.current<Q.length-1){active.current++;saveActive();renderQuestion();return}
+  const miss=firstMissing(active);if(miss>=0){active.current=miss;saveActive();renderQuestion();return}finishQuiz();
+}
+function skipQuestion(){
+  if(answered||retrying)return;stopTimer(false);active.answers[active.current]={firstStatus:'skipped',selected:null,mastered:false};delete active.remaining[active.current];saveActive();updateStatus();const Q=questions();
+  if(active.current<Q.length-1){active.current++;renderQuestion();return}const miss=firstMissing(active);if(miss>=0){active.current=miss;renderQuestion();return}finishQuiz();
+}
+function previous(){if(active.current===0)return;stopTimer(true);active.current--;saveActive();renderQuestion()}
+function goHomeFromQuiz(){stopTimer(true);saveActive();showHome()}
+function endQuiz(){stopTimer(true);saveActive();if(isCompleteByAnswers(active))finishQuiz();else showResult(false)}
+function finishQuiz(){stopTimer(false);active.completed=true;active.completedAt=Date.now();saveActive();showResult(true)}
+
+function reviewHTML(s){
+  const Q=questions(s.table);const rows=Object.entries(s.answers||{}).filter(([,r])=>r&&r.firstStatus!=='correct');
+  if(!rows.length)return '<div class="review"><div class="review-title">Review Wrong Questions</div><div class="review-card">🎉 No wrong, skipped or timed-out questions.</div></div>';
+  let h='<div class="review"><div class="review-title">Review Wrong / Skipped Questions ('+rows.length+')</div>';
+  rows.sort((a,b)=>Number(a[0])-Number(b[0])).forEach(([idx,r])=>{const q=Q[Number(idx)];if(!q)return;const tag=r.firstStatus==='skipped'?'Skipped':r.firstStatus==='timeout'?'Time Up':'Wrong';h+='<div class="review-card"><div class="review-q">Q'+(Number(idx)+1)+'. '+s.table+' × '+q.n+' = ? <span class="tag">'+tag+(r.mastered?' · Retried ✓':'')+'</span></div><button type="button" class="re-attempt-saved reviewSolve" data-q="'+idx+'">Click here to solve again</button><div class="retry-area" id="retryArea'+idx+'" hidden></div></div>'});return h+'</div>';
+}
+function setupReview(s){
+  view.querySelectorAll('.reviewSolve').forEach(btn=>btn.addEventListener('click',()=>{
+    const idx=Number(btn.dataset.q),Q=questions(s.table),q=Q[idx],area=view.querySelector('#retryArea'+idx);if(!q||!area)return;btn.disabled=true;area.hidden=false;area.innerHTML='<div class="retry-options"></div><div class="retry-message"></div>';const opts=area.querySelector('.retry-options'),msg=area.querySelector('.retry-message');
+    q.o.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='retry-option';b.textContent='('+LETTERS[i]+') '+v;b.addEventListener('click',()=>{const all=[...opts.querySelectorAll('button')];all.forEach(x=>x.disabled=true);if(i===q.a){b.classList.add('correct');msg.textContent='✓ Correct!';if(s.answers[idx])s.answers[idx].mastered=true;updateStoredSession(s)}else{b.classList.add('wrong');all[q.a].classList.add('correct');msg.textContent='✕ Correct answer is highlighted now.'}});opts.appendChild(b)});
+  }));
+}
+function updateStoredSession(s){const t=Number(s.table),arr=sessions(t).slice(),i=arr.findIndex(x=>x.id===s.id);if(i>=0){arr[i]=clone(s);setSessions(t,arr)}if(active&&active.id===s.id)active=clone(s)}
+function showResult(done){
+  scrollTopNow();mode='result';setStatus(false);const Q=questions(),miss=firstMissing(active);setHeader('Table '+activeTable+' — '+(done?'Quiz Completed':'Quiz Saved'),'Table '+activeTable+' · Hard Level');
+  view.innerHTML='<div class="result"><div class="home-title">'+(done?'Quiz Completed':'Quiz Saved')+'</div><div class="result-score">'+score(active)+' / '+Q.length+'</div><div class="small">'+(done?'Completed':('Resume from Q'+(miss+1)))+' · Attempted '+attemptedCount(active)+'/'+Q.length+' · Review '+reviewCount(active)+'</div><div class="home-actions"><button type="button" class="resume-btn" id="resultResume">'+(done?'Re-attempt Table '+activeTable:'Resume Quiz')+'</button><button type="button" id="historyBtn">Attempts</button><button type="button" id="resultHome">Back to Home</button></div></div>'+reviewHTML(active);
+  view.querySelector('#resultResume').addEventListener('click',()=>done?newAttempt(activeTable):loadAttempt(activeTable,active.id));view.querySelector('#historyBtn').addEventListener('click',()=>showHistory(activeTable));view.querySelector('#resultHome').addEventListener('click',showHome);setupReview(active);
+}
+function showSavedReview(t,id){
+  scrollTopNow();activeTable=Number(t);const s=sessions(activeTable).find(x=>x.id===id);if(!s)return showHistory(activeTable);active=clone(s);mode='review';setStatus(false);setHeader('Table '+activeTable+' — Review','Table '+activeTable+' · Attempt Review');
+  view.innerHTML='<div class="top-tools"><button type="button" id="reviewBack">← Attempts</button><span class="pill">Score: '+score(s)+'/30</span></div>'+reviewHTML(s);view.querySelector('#reviewBack').addEventListener('click',()=>showHistory(activeTable));setupReview(s);
+}
+function sessionRowHTML(s,index,total){const miss=firstMissingForTable(s,s.table);return '<div class="attempt-row"><div><div class="attempt-title">Attempt '+(total-index)+'</div><div class="small">'+(s.completed?'Completed':('Resume from Q'+(miss+1)))+' · Score '+score(s)+'/30 · Attempted '+attemptedCount(s)+'/30 · Review '+reviewCount(s)+'</div></div><div class="row-btns">'+(!s.completed?'<button type="button" class="resume-btn savedResume" data-id="'+s.id+'">Resume</button>':'')+'<button type="button" class="re-attempt-saved savedReattempt">Re-attempt</button><button type="button" class="savedReview" data-id="'+s.id+'">Review</button></div></div>'}
+function showHistory(t){
+  scrollTopNow();stopTimer(false);activeTable=Number(t);active=null;mode='history';setStatus(false);setHeader('Table '+activeTable+' — Attempted Quizzes','Table '+activeTable+' · Saved Attempts');const arr=historySessions(activeTable);
+  let h='<div class="top-tools"><button type="button" id="histHome">← Home</button><button type="button" class="start-btn" id="histStart">Start New Quiz</button></div><div class="home-title">Table '+activeTable+' Attempts</div><div class="home-sub">Resume an unfinished attempt, re-attempt the full table, or review wrong/skipped questions.</div><div class="folder"><div class="folder-head"><span>📁 Attempted Quizzes</span><span class="pill">'+arr.length+'</span></div>';
+  if(!arr.length)h+='<div class="empty">No attempts yet.</div>';else arr.forEach((s,i)=>h+=sessionRowHTML(s,i,arr.length));h+='</div>';view.innerHTML=h;
+  view.querySelector('#histHome').addEventListener('click',showHome);view.querySelector('#histStart').addEventListener('click',()=>newAttempt(activeTable));view.querySelectorAll('.savedResume').forEach(b=>b.addEventListener('click',()=>loadAttempt(activeTable,b.dataset.id)));view.querySelectorAll('.savedReattempt').forEach(b=>b.addEventListener('click',()=>newAttempt(activeTable)));view.querySelectorAll('.savedReview').forEach(b=>b.addEventListener('click',()=>showSavedReview(activeTable,b.dataset.id)));
+}
+function globalAttemptRowHTML(s,index,total,t){
+  const miss=firstMissingForTable(s,t);
+  return '<div class="attempt-row"><div><div class="attempt-title">Attempt '+(total-index)+'</div><div class="small">'+(s.completed?'Completed':('Resume from Q'+(miss+1)))+' · Score '+score(s)+'/30 · Attempted '+attemptedCount(s)+'/30 · Review '+reviewCount(s)+'</div></div><div class="row-btns">'+(!s.completed?'<button type="button" class="resume-btn allSavedResume" data-table="'+t+'" data-id="'+s.id+'">Resume</button>':'')+'<button type="button" class="re-attempt-saved allSavedReattempt" data-table="'+t+'">Re-attempt</button><button type="button" class="allSavedReview" data-table="'+t+'" data-id="'+s.id+'">Review</button></div></div>';
+}
+function showAllAttempts(){
+  scrollTopNow();stopTimer(false);active=null;activeTable=null;mode='all-history';setStatus(false);setHeader('Attempted Quizzes','Tables 11–19 · Saved Attempts');
+  let h='<div class="top-tools"><button type="button" id="allHistHome">← Home</button><span class="pill" id="allAttemptCount"></span></div>';
+  let totalAttempts=0;
+  TABLE_NUMBERS.forEach(t=>{
+    const arr=historySessions(t);if(!arr.length)return;totalAttempts+=arr.length;
+    h+='<div class="folder global-table-folder"><div class="folder-head global-history-head"><span class="global-table-name">Table '+t+'</span><div><span class="pill">'+arr.length+' Attempt'+(arr.length===1?'':'s')+'</span> <button type="button" class="open-table-history" data-table="'+t+'">Open</button></div></div>';
+    arr.forEach((sess,i)=>h+=globalAttemptRowHTML(sess,i,arr.length,t));h+='</div>';
+  });
+  if(totalAttempts===0)h+='<div class="folder"><div class="empty">No attempted quizzes yet.</div></div>';
+  view.innerHTML=h;
+  view.querySelector('#allAttemptCount').textContent=totalAttempts+' Total';
+  view.querySelector('#allHistHome').addEventListener('click',showHome);
+  view.querySelectorAll('.open-table-history').forEach(b=>b.addEventListener('click',()=>showHistory(Number(b.dataset.table))));
+  view.querySelectorAll('.allSavedResume').forEach(b=>b.addEventListener('click',()=>loadAttempt(Number(b.dataset.table),b.dataset.id)));
+  view.querySelectorAll('.allSavedReattempt').forEach(b=>b.addEventListener('click',()=>newAttempt(Number(b.dataset.table))));
+  view.querySelectorAll('.allSavedReview').forEach(b=>b.addEventListener('click',()=>showSavedReview(Number(b.dataset.table),b.dataset.id)));
+}
+function homeCard(t){
+  return '<button type="button" class="table-choice tableLaunch" data-table="'+t+'">Table '+t+'</button>';
+}
+function showHome(){
+  scrollTopNow();stopTimer(false);active=null;activeTable=null;mode='home';setStatus(false);
+  subtitleEl.textContent='';subtitleEl.style.display='none';footerEl.textContent='';footerEl.style.display='none';
+  let cards='';TABLE_NUMBERS.forEach(t=>cards+=homeCard(t));
+  view.innerHTML='<div class="home-simple-grid">'+cards+'</div><div class="attempted-home-wrap"><button type="button" class="attempted-home-btn" id="allAttemptsBtn"><span class="folder-icon">📁</span><span>Attempted Quizzes</span></button></div>';
+  view.querySelectorAll('.tableLaunch').forEach(b=>b.addEventListener('click',()=>startOrResume(Number(b.dataset.table))));
+  view.querySelector('#allAttemptsBtn').addEventListener('click',showAllAttempts);
+}
+function validateData(){
+  const errors=[];TABLE_NUMBERS.forEach(t=>{const Q=questions(t);if(Q.length!==30)errors.push('Table '+t+' question count');let d=0,tr=0;Q.forEach((q,i)=>{if(q.n>=100)tr++;else d++;const correct=q.n*t;if(!Array.isArray(q.o)||q.o.length!==4||new Set(q.o).size!==4||q.o[q.a]!==correct||q.o.filter(v=>v===correct).length!==1||new Set(q.o.map(v=>v%10)).size!==1)errors.push('Table '+t+' Q'+(i+1))});if(d!==20||tr!==10)errors.push('Table '+t+' digit mix')});return errors;
+}
+function saveExitState(){
+  if(active&&mode==='quiz'&&!answered&&!retrying&&deadline>0){active.remaining=active.remaining||{};active.remaining[active.current]=Math.max(0,Math.ceil((deadline-Date.now())/1000));saveActive()}
+  else if(active&&mode==='quiz')saveActive();
+}
+window.addEventListener('beforeunload',saveExitState);
+window.addEventListener('pagehide',saveExitState);
+
+const dataErrors=validateData();if(dataErrors.length){setStatus(false);setHeader('Quiz Data Error','Please use a corrected file');view.innerHTML='<div class="feedback bad">Internal validation failed: '+dataErrors.join(', ')+'</div>';console.error(dataErrors)}else showHome();
+})();
+</script>
+</body>
+</html>
